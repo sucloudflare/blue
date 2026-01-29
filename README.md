@@ -67,3 +67,4 @@ If you encounter issues with any of the phases, examine the commands in `core.py
 If you have any questions regarding how the Bluetooth standard operates or how to assess the security of a Bluetooth device, please refer to our BSAM methodology webpage:
 + [BSAM: Bluetooth Security Assessment Methodology](https://www.tarlogic.com/bsam/)
 
+# blue
