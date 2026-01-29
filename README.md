@@ -68,3 +68,4 @@ If you have any questions regarding how the Bluetooth standard operates or how t
 + [BSAM: Bluetooth Security Assessment Methodology](https://www.tarlogic.com/bsam/)
 
 # blue
+# blue
