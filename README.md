@@ -1,70 +1,69 @@
-# BlueSpy - PoC to record audio from a Bluetooth device
+# BlueSpy – PoC para gravar áudio de um dispositivo Bluetooth
 
-![BlueSpy script](resources/BlueSpy.png)
+![Script BlueSpy](resources/BlueSpy.png)
 
-This repository contains the implementation of a proof of concept to record and replay audio from a bluetooth device without the legitimate user's awareness.
+Este repositório contém a implementação de uma **prova de conceito (PoC)** para gravar e reproduzir áudio de um dispositivo Bluetooth **sem o conhecimento do usuário legítimo**.
 
-The PoC was demonstrated during the talk **BSAM: Seguridad en Bluetooth** at **RootedCON 2024** in Madrid.
+O PoC foi demonstrado durante a palestra **BSAM: Seguridad en Bluetooth** na **RootedCON 2024**, em Madrid.
 
-It's designed to raise awareness about the insecure use of Bluetooth devices, and the need of a consistent methodology for security evaluations. That's the purpose of **BSAM, the Bluetooth Security Assessment Methodology**, published by Tarlogic and available [here](https://www.tarlogic.com/bsam/).
+Ele foi projetado para conscientizar sobre o uso inseguro de dispositivos Bluetooth e sobre a necessidade de uma metodologia consistente para avaliações de segurança. Esse é o propósito do **BSAM – Bluetooth Security Assessment Methodology**, publicado pela Tarlogic e disponível [aqui](https://www.tarlogic.com/bsam/).
 
-This proof of concept exploits the failure to comply with the [**BSAM-PA-05 control**](https://www.tarlogic.com/bsam/controls/bluetooth-pairing-without-interaction/) within the BSAM methodology. Consequently, the device enables the pairing procedure without requiring user interaction and exposes its functionality to any agent within the signal range.
+Esta prova de conceito explora a falha no cumprimento do [**controle BSAM-PA-05**](https://www.tarlogic.com/bsam/controls/bluetooth-pairing-without-interaction/) dentro da metodologia BSAM. Como consequência, o dispositivo permite o procedimento de pareamento sem exigir interação do usuário e expõe sua funcionalidade a qualquer agente dentro do alcance do sinal.
 
-More information on our [blog](https://www.tarlogic.com/blog/bluespy-spying-on-bluetooth-conversations/).
+Mais informações em nosso [blog](https://www.tarlogic.com/blog/bluespy-spying-on-bluetooth-conversations/).
 
-## Requirements
+## Requisitos
 
-The code is written in Python and has been tested with Python 3.11.8, but it mainly uses widely available tools in Linux systems.
+O código é escrito em Python e foi testado com Python 3.11.8, mas utiliza principalmente ferramentas amplamente disponíveis em sistemas Linux.
 
-The PoC uses the following tools:
+O PoC utiliza as seguintes ferramentas:
 + `bluetoothctl`
 + `btmgmt`
 + `pactl`
 + `parecord`
 + `paplay`
 
-In Arch Linux distributions, `bluetoothctl` and `btmgmt` can be installed with the package `bluez-utils`, while `pactl`, `parecord` and `paplay` are available in the `libpulse` package.
+Em distribuições Arch Linux, `bluetoothctl` e `btmgmt` podem ser instalados com o pacote `bluez-utils`, enquanto `pactl`, `parecord` e `paplay` estão disponíveis no pacote `libpulse`.
 
-For the PoC to work, it is necessary to have a working installation of the BlueZ Bluetooth stack, available in the `bluez`package for Arch Linux distributions. A working installation of an audio server compatible with PulseAudio, such as PipeWire, is also required to record and play audio.
+Para que o PoC funcione, é necessário ter uma instalação funcional da pilha Bluetooth BlueZ, disponível no pacote `bluez` em distribuições Arch Linux. Também é necessária uma instalação funcional de um servidor de áudio compatível com PulseAudio, como o PipeWire, para gravar e reproduzir áudio.
 
-## Setup
+## Configuração
 
-Ensure that your device is capable of functioning as an audio source, meaning it has a microphone, and that it is discoverable and connectable via Bluetooth.
+Certifique-se de que seu dispositivo seja capaz de funcionar como uma fonte de áudio, ou seja, que possua um microfone, e que seja detectável e conectável via Bluetooth.
 
-For instance, to be discoverable and connectable, the earbuds used during the talk must be outside of their charging case. By default, they only activate the microphone when placed in the user's ears, although this setting can be adjusted in the configuration app.
+Por exemplo, para ser detectável e conectável, os fones de ouvido utilizados durante a palestra devem estar fora do estojo de carregamento. Por padrão, eles só ativam o microfone quando estão nos ouvidos do usuário, embora essa configuração possa ser ajustada no aplicativo de configuração.
 
-Additionally, ensure that the device is not already connected, or alternatively, that it supports multiple connections.
+Além disso, certifique-se de que o dispositivo não esteja conectado a outro equipamento ou, alternativamente, que ele suporte múltiplas conexões.
 
-## Execution
+## Execução
 
-Firstly, the address of the device must be discovered using a tool such as `bluetoothctl`:
+Primeiramente, o endereço do dispositivo deve ser descoberto utilizando uma ferramenta como o `bluetoothctl`:
 
-```
 $ bluetoothctl
 [bluetooth]# scan on
-```
 
-Once the address of the device is discovered, the script can handle the rest:
 
-```
-$ python BlueSpy.py -a <address>
-```
+Após o endereço do dispositivo ser descoberto, o script pode cuidar do restante:
 
-Note: The script might prompt for superuser permissions to modify the configuration of your **BlueZ** instance and pair it with the remote device.
+$ python BlueSpy.py -a <endereço>
 
-## Troubleshooting
 
-`BlueSpy.py` is the main script that executes every step of the process. However, if you encounter issues with any of the phases, so it might be helpful to execute them individually:
-+ `pair.py` utilizes the command-line tool `btmgmt` to modify the configuration of your **BlueZ** and initiate a pairing process with the remote device. The exact commands used are in the `pair` function inside `core.py`.
-+ `connect.py` utilizes the command-line tool `bluetoothctl` to initiate a quick scan (necessary for BlueZ) and establish a connection to the device. The exact commands used are in the `connect` function inside `core.py`.
-+ `just_record.py` utilizes the command-line tools `pactl` and `parecord` to search for the device in the system's audio sources (it must function as a microphone) and initiate a recording session. The exact commands used are in the `record` function inside `core.py`.
-+ The `playback` function inside `core.py` executes `paplay` to play back the captured audio.
+Nota: o script pode solicitar permissões de superusuário para modificar a configuração da sua instância **BlueZ** e pareá-la com o dispositivo remoto.
 
-If you encounter issues with any of the phases, examine the commands in `core.py` and try to execute them in a shell. This will provide more information on what may be failing.
+## Solução de Problemas
 
-## References
+`BlueSpy.py` é o script principal que executa todas as etapas do processo. No entanto, se você encontrar problemas em alguma das fases, pode ser útil executá-las individualmente:
 
-If you have any questions regarding how the Bluetooth standard operates or how to assess the security of a Bluetooth device, please refer to our BSAM methodology webpage:
++ `pair.py` utiliza a ferramenta de linha de comando `btmgmt` para modificar a configuração do **BlueZ** e iniciar o processo de pareamento com o dispositivo remoto. Os comandos exatos utilizados estão na função `pair` dentro de `core.py`.
++ `connect.py` utiliza a ferramenta de linha de comando `bluetoothctl` para iniciar uma varredura rápida (necessária para o BlueZ) e estabelecer uma conexão com o dispositivo. Os comandos exatos utilizados estão na função `connect` dentro de `core.py`.
++ `just_record.py` utiliza as ferramentas de linha de comando `pactl` e `parecord` para localizar o dispositivo nas fontes de áudio do sistema (ele deve funcionar como microfone) e iniciar uma sessão de gravação. Os comandos exatos utilizados estão na função `record` dentro de `core.py`.
++ A função `playback` dentro de `core.py` executa o `paplay` para reproduzir o áudio capturado.
+
+Se você encontrar problemas em qualquer uma das fases, examine os comandos em `core.py` e tente executá-los diretamente no terminal. Isso fornecerá mais informações sobre o que pode estar falhando.
+
+## Referências
+
+Se você tiver alguma dúvida sobre como o padrão Bluetooth funciona ou como avaliar a segurança de um dispositivo Bluetooth, consulte a página da metodologia BSAM:
 + [BSAM: Bluetooth Security Assessment Methodology](https://www.tarlogic.com/bsam/)
 
 # blue
